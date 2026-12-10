@@ -37,7 +37,11 @@ export default function App() {
   useEffect(() => {
     getHealth()
       .then((data) => {
-        setAiStatus({ checked: true, configured: Boolean(data.ai_configured), offline: false });
+        if (data && data.status === 'ok') {
+          setAiStatus({ checked: true, configured: Boolean(data.ai_configured), offline: false });
+        } else {
+          setAiStatus({ checked: true, configured: false, offline: true });
+        }
       })
       .catch(() => {
         setAiStatus({ checked: true, configured: false, offline: true });

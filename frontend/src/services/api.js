@@ -36,6 +36,9 @@ export async function getCurrentUser() {
 }
 
 export function extractApiError(err) {
+  if (err?.response?.status === 405) {
+    return 'Backend API URL is not configured (HTTP 405). Set VITE_API_BASE_URL to your Render backend URL and redeploy.';
+  }
   if (err?.response?.data?.detail) {
     return typeof err.response.data.detail === 'string'
       ? err.response.data.detail
