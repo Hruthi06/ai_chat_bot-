@@ -1,0 +1,7 @@
+# Automated Reasoning Chatbot uses Python 3 standard library modules only:
+# - tkinter (Desktop GUI)
+# - sqlite3 (Knowledge Base & Chat History database)
+# - unittest (Automated tests)
+#
+# Optional for running tests with pytest:
+pytest>=8.0.0
