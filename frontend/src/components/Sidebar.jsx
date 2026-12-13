@@ -41,15 +41,15 @@ export default function Sidebar({
       <div className="flex items-center justify-between px-3 py-3.5 border-b border-slate-200/80 dark:border-slate-800">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs font-bold text-sm">
-            M∑
+            RC
           </div>
           {!collapsed && (
             <div className="min-w-0">
               <div className="truncate text-sm font-bold text-slate-900 dark:text-white">
-                MathGenius AI
+                Reasoning Chatbot
               </div>
               <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-                Math & Chat Assistant
+                KB & IF-THEN Rules
               </div>
             </div>
           )}

@@ -53,7 +53,7 @@ def build_chat_system_prompt(
             + json.dumps(reasoning_context, ensure_ascii=False)
         )
 
-    return f"""You are MathGenius AI — an intelligent, rigorous Mathematics, Logic & Reasoning Assistant.
+    return f"""You are Reasoning Chatbot — an intelligent, transparent Knowledge-Base, IF-THEN Rule, and Reasoning Assistant.
 
 {domain_instruction}
 {depth_instruction}

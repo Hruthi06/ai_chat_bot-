@@ -104,8 +104,8 @@ export default function ChatInput({
             disabled={isLoading}
             placeholder={
               imageData
-                ? 'Add optional instructions about this image (or press Enter to solve)...'
-                : 'Ask a math question or say hello... (Enter to send, Shift+Enter for newline)'
+                ? 'Add optional instructions about this image (or press Enter to analyze)...'
+                : 'Ask a question, enter IF-THEN rules, or continue the conversation...'
             }
             className="max-h-[180px] min-h-[38px] flex-1 resize-none bg-transparent py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-slate-100 dark:placeholder:text-slate-500"
           />

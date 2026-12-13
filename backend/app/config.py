@@ -35,7 +35,7 @@ def _parse_int(raw: str | None, default: int) -> int:
 class Settings:
     """Application settings loaded from environment variables."""
 
-    app_name: str = "MathGenius AI"
+    app_name: str = "Reasoning Chatbot"
     app_version: str = "1.0.0"
     ai_provider: str = field(default_factory=lambda: os.getenv("AI_PROVIDER", "gemini").strip().lower())
     gemini_api_key: str = field(default_factory=lambda: os.getenv("GEMINI_API_KEY", "").strip())

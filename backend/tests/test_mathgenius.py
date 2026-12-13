@@ -29,7 +29,7 @@ def test_health_endpoint():
     assert res.status_code == 200
     data = res.json()
     assert data["status"] == "ok"
-    assert data["app_name"] == "MathGenius AI"
+    assert data["app_name"] == "Reasoning Chatbot"
     assert data["math_engine"] == "SymPy"
     assert "gemini_api_key" not in data
 
@@ -308,3 +308,43 @@ def test_auth_and_basic_conversation(monkeypatch, tmp_path):
     thanks = client.post("/api/chat", json={"message": "Thank you!"})
     assert thanks.status_code == 200
     assert "welcome" in thanks.json()["answer"].lower()
+
+
+def test_kb_if_then_rules_and_session_memory(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "")
+
+    # 1. IF-THEN multi-hop forward chaining
+    r1 = client.post(
+        "/api/chat",
+        json={"message": "IF the alarm rings THEN I wake up. IF I wake up THEN I go to work. The alarm rings."},
+    )
+    assert r1.status_code == 200
+    d1 = r1.json()
+    assert "go to work" in d1["answer"].lower()
+    assert len(d1["steps"]) >= 2
+    assert d1["verification"]["verified"] is True
+
+    # 2. Session memory: remember rule & fact from previous turn
+    r2 = client.post(
+        "/api/chat",
+        json={
+            "message": "IF the door is locked THEN the house is safe. What happens?",
+            "history": [
+                {"role": "user", "content": "The door is locked."},
+                {"role": "assistant", "content": "Noted."},
+            ],
+        },
+    )
+    assert r2.status_code == 200
+    assert "house is safe" in r2.json()["answer"].lower()
+
+    # 3. Knowledge base lookup
+    kb = client.post("/api/chat", json={"message": "What is Forward Chaining?"})
+    assert kb.status_code == 200
+    assert "forward chaining" in kb.json()["answer"].lower()
+    assert kb.json()["category"] == "Knowledge Base"
+
+    # 4. Syllogism
+    syl = client.post("/api/chat", json={"message": "All humans are mortal. Socrates is a human."})
+    assert syl.status_code == 200
+    assert "socrates is mortal" in syl.json()["answer"].lower()

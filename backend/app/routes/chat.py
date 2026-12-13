@@ -13,6 +13,10 @@ from app.services.ai_service import (
 )
 from app.services.auth_service import AuthError, decode_access_token
 from app.services.conversation_helper import try_basic_conversation_reply
+from app.services.kb_reasoning_engine import (
+    build_kb_chat_response,
+    reason_with_knowledge_base,
+)
 from app.services.math_engine import try_auto_math_from_natural_language
 from app.services.reasoning_engine import (
     analyze_reasoning_deterministic,
@@ -40,6 +44,7 @@ def chat_endpoint(
     user_name = _optional_user_name(authorization)
     math_res = None
     reasoning_res = None
+    kb_res = reason_with_knowledge_base(req.message, req.history)
 
     if req.domain_mode in ("mathematics", "mixed"):
         math_res = try_auto_math_from_natural_language(req.message)
@@ -48,6 +53,9 @@ def chat_endpoint(
         det = analyze_reasoning_deterministic(req.message)
         if any(k in det for k in ("ordering_puzzle", "sequence_analysis", "truth_table")):
             reasoning_res = det
+
+    if kb_res is not None:
+        reasoning_res = {**(reasoning_res or {}), "kb_inference": kb_res}
 
     math_ctx = math_res.model_dump() if math_res else None
 
@@ -65,6 +73,9 @@ def chat_endpoint(
         convo_reply = try_basic_conversation_reply(req.message, user_name=user_name)
         if convo_reply is not None:
             return convo_reply
+        # Handle Knowledge Base & IF-THEN rule inference deterministically
+        if kb_res is not None:
+            return build_kb_chat_response(req.message, kb_res)
         # If deterministic SymPy or Reasoning engine solved the query, return verified results + notice
         if math_res is not None:
             return ChatResponse(
@@ -108,6 +119,8 @@ def chat_endpoint(
         convo_reply = try_basic_conversation_reply(req.message, user_name=user_name)
         if convo_reply is not None:
             return convo_reply
+        if kb_res is not None:
+            return build_kb_chat_response(req.message, kb_res)
         # On transient AI failure, still salvage deterministic result if available
         if math_res is not None:
             return ChatResponse(

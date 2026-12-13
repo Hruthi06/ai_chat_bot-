@@ -65,7 +65,7 @@ export default function App() {
       ? 'Settings'
       : activeConversation?.title && activeConversation.title !== 'New Chat'
       ? activeConversation.title
-      : 'MathGenius AI';
+      : 'Reasoning Chatbot';
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">

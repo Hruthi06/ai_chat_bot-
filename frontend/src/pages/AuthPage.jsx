@@ -38,15 +38,15 @@ export default function AuthPage({ onLogin, onRegister, onContinueGuest, theme, 
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-6 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-base font-bold text-white shadow-xs">
-            M∑
+            RC
           </div>
           <h1 className="mt-4 text-xl font-bold text-slate-900 dark:text-white">
-            MathGenius AI
+            Reasoning Chatbot
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {mode === 'login'
-              ? 'Sign in to start solving math and chatting'
-              : 'Create an account to save your chats'}
+              ? 'Sign in to ask questions, apply IF-THEN rules, and explore reasoning'
+              : 'Create an account to save your reasoning sessions'}
           </p>
         </div>
 

@@ -41,16 +41,16 @@ def try_basic_conversation_reply(message: str, user_name: str | None = None) -> 
         return ChatResponse(
             answer=f"Hello{who}! How can I help you today?",
             explanation=(
-                f"Hi{who}! I'm **MathGenius AI** — your assistant for mathematics, logic puzzles, "
-                "step-by-step explanations, graphing, and practice. Ask me a question or pick a suggestion below."
+                f"Hi{who}! I'm **Reasoning Chatbot** — I can search my knowledge base, apply IF-THEN rules, "
+                "derive conclusions step by step, solve math, and remember our conversation during this session."
             ),
             topic="Conversation",
             category="Conversation",
             verification=verif,
             follow_up_suggestions=[
-                "Solve 2x + 5 = 15",
-                "What is 25% of 800?",
-                "A is taller than B. B is taller than C. Who is the tallest?",
+                "IF it rains THEN the ground gets wet. It rains. What happens?",
+                "All humans are mortal. Socrates is a human.",
+                "What is Forward Chaining?",
             ],
         )
 
@@ -73,20 +73,21 @@ def try_basic_conversation_reply(message: str, user_name: str | None = None) -> 
 
     if _IDENTITY_RE.match(text):
         return ChatResponse(
-            answer="I am MathGenius AI — your Mathematics, Logic & Reasoning Assistant.",
+            answer="I am Reasoning Chatbot — a Knowledge-Base & Rule-Based Reasoning Assistant.",
             explanation=(
                 "I can help you with:\n"
-                "• **Mathematics**: Arithmetic, Algebra, Geometry, Trigonometry, Calculus, Statistics, and Matrices (verified with SymPy).\n"
-                "• **Logic & Reasoning**: Syllogisms, truth tables, number series, seating/ordering puzzles, and aptitude questions.\n"
-                "• **Tools**: Interactive Graphing, Scientific Calculator, Image Question Upload, and Practice Mode."
+                "• **IF-THEN Rule Inference**: Apply conditional rules and automatically derive conclusions.\n"
+                "• **Knowledge Base Search**: Look up concepts, definitions, and logical principles.\n"
+                "• **Session Memory**: Remember facts and rules from earlier turns in your conversation.\n"
+                "• **Step-by-Step Explanations & Math**: Explain every reasoning step clearly."
             ),
             topic="Capabilities",
             category="Conversation",
             verification=verif,
             follow_up_suggestions=[
-                "Solve x^2 - 5x + 6 = 0",
-                "Calculate the mean of 10, 20, 30, 40",
-                "Factor x^2 - 9",
+                "IF battery is 0% THEN the device turns off. Battery is 0%.",
+                "What is Modus Ponens?",
+                "Solve 2x + 5 = 15",
             ],
         )
 
