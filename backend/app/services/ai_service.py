@@ -116,7 +116,7 @@ def _handle_api_error(exc: Exception) -> AIServiceError:
                 "The configured AI model is unavailable. Check GEMINI_MODEL in backend environment settings.",
                 status_code=502,
             )
-    logger.warning("Gemini API call failed: %s", type(exc).__name__)
+    logger.warning("Gemini API call failed (%s): %s", type(exc).__name__, str(exc)[:200])
     return AIServiceError("The AI service is temporarily unavailable. Please try again.", status_code=503)
 
 
@@ -124,7 +124,13 @@ def _get_client() -> tuple[genai.Client, str]:
     settings = get_settings()
     if not settings.is_ai_configured:
         raise AIConfigMissingError()
-    client = genai.Client(api_key=settings.gemini_api_key)
+    client = genai.Client(
+        api_key=settings.gemini_api_key,
+        http_options=types.HttpOptions(
+            timeout=15000,
+            retry_options=types.HttpRetryOptions(attempts=1),
+        ),
+    )
     return client, settings.gemini_model
 
 

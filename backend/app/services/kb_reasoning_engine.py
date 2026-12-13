@@ -237,8 +237,18 @@ def _extract_rules_and_facts_from_text(text: str, source_label: str) -> tuple[li
 
 
 def _search_knowledge_base(query: str) -> list[dict[str, str | list[str]]]:
-    """Search built-in Knowledge Base concepts by keyword relevance."""
-    q_lower = query.lower()
+    """Search built-in Knowledge Base concepts only for explicit conceptual/lookup questions."""
+    q_lower = query.strip().lower()
+    # Do not treat custom IF-THEN scenarios as a request for a KB definition
+    if re.search(r"\bif\b.+\bthen\b", q_lower):
+        return []
+    is_lookup = bool(
+        re.match(r"^(?:what|explain|define|tell me|how does|search|describe)\b", q_lower)
+        or "difference between" in q_lower
+    )
+    if not is_lookup:
+        return []
+
     q_words = set(re.findall(r"[a-z0-9]+", q_lower))
     scored: list[tuple[int, dict[str, str | list[str]]]] = []
 
@@ -396,7 +406,7 @@ def reason_with_knowledge_base(
         derived_conclusions = [c for c in all_derived if c not in prior_set]
         derivations = [d for d in all_derivations if d["derived"] not in prior_set]
 
-    if not derivations and not kb_matches and not curr_rules and not is_memory_recall:
+    if not derivations and not kb_matches and not is_memory_recall:
         return None
 
     return {
