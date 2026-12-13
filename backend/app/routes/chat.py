@@ -73,10 +73,7 @@ def chat_endpoint(
         convo_reply = try_basic_conversation_reply(req.message, user_name=user_name)
         if convo_reply is not None:
             return convo_reply
-        # Handle Knowledge Base & IF-THEN rule inference deterministically
-        if kb_res is not None:
-            return build_kb_chat_response(req.message, kb_res)
-        # If deterministic SymPy or Reasoning engine solved the query, return verified results + notice
+        # If deterministic SymPy solved a math query, prioritize it
         if math_res is not None:
             return ChatResponse(
                 answer=f"${math_res.latex}$" if math_res.latex else math_res.answer,
@@ -93,9 +90,12 @@ def chat_endpoint(
                 ai_notice=exc.message,
                 follow_up_suggestions=[
                     "Verify another equation",
-                    "Plot a related function in Graphing",
+                    "Explain this step by step",
                 ],
             )
+        # Handle Knowledge Base & IF-THEN rule inference deterministically
+        if kb_res is not None:
+            return build_kb_chat_response(req.message, kb_res)
         if reasoning_res is not None:
             offline = build_offline_reasoning_response(
                 question=req.message,
@@ -119,9 +119,7 @@ def chat_endpoint(
         convo_reply = try_basic_conversation_reply(req.message, user_name=user_name)
         if convo_reply is not None:
             return convo_reply
-        if kb_res is not None:
-            return build_kb_chat_response(req.message, kb_res)
-        # On transient AI failure, still salvage deterministic result if available
+        # On transient AI failure, prioritize math result if available, else KB inference
         if math_res is not None:
             return ChatResponse(
                 answer=f"${math_res.latex}$" if math_res.latex else math_res.answer,
@@ -134,4 +132,6 @@ def chat_endpoint(
                 ai_used=False,
                 ai_notice=exc.message,
             )
+        if kb_res is not None:
+            return build_kb_chat_response(req.message, kb_res)
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc

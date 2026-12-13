@@ -218,8 +218,10 @@ def _extract_rules_and_facts_from_text(text: str, source_label: str) -> tuple[li
             flags=re.IGNORECASE,
         ).strip()
 
-        # Skip meta questions
+        # Skip meta questions or pure arithmetic expressions (e.g. "6+7")
         if re.match(r"^(?:what|why|how|who|when|where|which|can you|do you|did|is|are)\b", fact_text, re.IGNORECASE):
+            continue
+        if re.fullmatch(r"[0-9+\-*/^().%\s√πe=<>]+", fact_text):
             continue
 
         neg = _extract_negation(fact_text)
@@ -372,7 +374,11 @@ def reason_with_knowledge_base(
     all_neg_facts = list(dict.fromkeys(session_neg_facts + curr_neg_facts))
 
     # 3. Run Forward Chaining & Modus Tollens
-    derived_conclusions, derivations = _run_forward_chaining(all_facts, all_neg_facts, all_rules)
+    # Compute prior derivations from session alone so we don't repeat old conclusions on unrelated turns
+    prior_conclusions, _ = _run_forward_chaining(session_facts, session_neg_facts, session_rules + BUILTIN_RULES)
+    prior_set = set(prior_conclusions)
+
+    all_derived, all_derivations = _run_forward_chaining(all_facts, all_neg_facts, all_rules)
 
     # 4. Search Knowledge Base concepts
     kb_matches = _search_knowledge_base(message)
@@ -382,6 +388,13 @@ def reason_with_knowledge_base(
         re.search(r"\b(?:what did i|remember|earlier|previous|so far|what happens|conclusion|derive)\b", message, re.IGNORECASE)
         and (session_facts or session_rules)
     )
+
+    if is_memory_recall and not curr_facts and not curr_rules:
+        derived_conclusions = all_derived
+        derivations = all_derivations
+    else:
+        derived_conclusions = [c for c in all_derived if c not in prior_set]
+        derivations = [d for d in all_derivations if d["derived"] not in prior_set]
 
     if not derivations and not kb_matches and not curr_rules and not is_memory_recall:
         return None

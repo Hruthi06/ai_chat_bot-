@@ -348,3 +348,18 @@ def test_kb_if_then_rules_and_session_memory(monkeypatch):
     syl = client.post("/api/chat", json={"message": "All humans are mortal. Socrates is a human."})
     assert syl.status_code == 200
     assert "socrates is mortal" in syl.json()["answer"].lower()
+
+    # 5. Unrelated math turn after IF-THEN turn must compute 6+7 = 13, not repeat Turn 1
+    follow = client.post(
+        "/api/chat",
+        json={
+            "message": "6+7",
+            "history": [
+                {"role": "user", "content": "IF it rains THEN the ground gets wet. It rains."},
+                {"role": "assistant", "content": "The ground gets wet; The road is slippery"},
+            ],
+        },
+    )
+    assert follow.status_code == 200
+    assert "13" in follow.json()["answer"]
+    assert "wet" not in follow.json()["answer"].lower()
