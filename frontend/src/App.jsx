@@ -118,25 +118,19 @@ export default function App() {
                 className={`hidden sm:inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium border cursor-pointer ${
                   aiStatus.offline
                     ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300'
-                    : aiStatus.configured
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300'
-                    : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300'
+                    : 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300'
                 }`}
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    aiStatus.offline
-                      ? 'bg-rose-500'
-                      : aiStatus.configured
-                      ? 'bg-emerald-500'
-                      : 'bg-amber-500'
+                    aiStatus.offline ? 'bg-rose-500' : 'bg-emerald-500'
                   }`}
                 />
                 {aiStatus.offline
                   ? 'Backend Offline'
                   : aiStatus.configured
-                  ? 'AI + SymPy Ready'
-                  : 'SymPy Ready (AI Key Missing)'}
+                  ? 'AI + Rule Engine Ready'
+                  : 'Rule Engine + SymPy Ready'}
               </button>
             )}
 

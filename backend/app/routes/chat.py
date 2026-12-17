@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Header, HTTPException
 
 from app.schemas.requests import ChatRequest
-from app.schemas.responses import ChatResponse
+from app.schemas.responses import ChatResponse, VerificationInfo
 from app.services.ai_service import (
     AIConfigMissingError,
     AIServiceError,
@@ -114,7 +114,23 @@ def chat_endpoint(
                 ai_used=False,
                 ai_notice=exc.message,
             )
-        raise HTTPException(status_code=503, detail=exc.message) from exc
+        return ChatResponse(
+            answer="I don't have enough facts or rules in my Knowledge Base to answer that yet.",
+            explanation=(
+                "Running in **Rule-Based & SymPy Mode** (no external AI API key required). "
+                "You can teach me rules like `IF <condition> THEN <conclusion>`, "
+                "ask math questions (e.g. `Solve 2x + 5 = 15`), ordering puzzles, or Knowledge Base concepts."
+            ),
+            topic="Knowledge Base",
+            category="Reasoning & Logic",
+            verification=VerificationInfo(verified=False, status="Verification unavailable"),
+            ai_used=False,
+            follow_up_suggestions=[
+                "IF it rains THEN the ground gets wet. It rains.",
+                "What is Forward Chaining?",
+                "Solve 2x + 5 = 15",
+            ],
+        )
     except AIServiceError as exc:
         convo_reply = try_basic_conversation_reply(req.message, user_name=user_name)
         if convo_reply is not None:

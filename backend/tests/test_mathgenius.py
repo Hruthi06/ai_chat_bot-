@@ -191,10 +191,10 @@ def test_chat_and_practice_routes_without_api_key(monkeypatch):
     assert data["ai_used"] is False
     assert data["ai_notice"]
 
-    # Conceptual query without API key should return 503 with clear config message
+    # Conceptual query without API key is answered cleanly from the Knowledge Base
     conc = client.post("/api/chat", json={"message": "Explain derivatives in simple language", "learning_mode": "learning", "domain_mode": "mathematics"})
-    assert conc.status_code == 503
-    assert "gemini api key" in conc.json()["detail"].lower()
+    assert conc.status_code == 200
+    assert "derivative" in conc.json()["answer"].lower()
 
     prac = client.post("/api/practice", json={"topic": "Algebra", "difficulty": "beginner", "question_type": "multiple_choice"})
     assert prac.status_code == 200

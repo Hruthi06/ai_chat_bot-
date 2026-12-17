@@ -75,6 +75,18 @@ KNOWLEDGE_BASE_CONCEPTS: list[dict[str, str | list[str]]] = [
         "summary": "In any right-angled triangle, the square of the hypotenuse c equals the sum of squares of the other two sides: a² + b² = c².",
         "example": "For sides 3 and 4, c = √(3² + 4²) = 5.",
     },
+    {
+        "title": "Derivatives (Calculus)",
+        "keywords": ["derivative", "derivatives", "differentiation", "rate of change", "slope"],
+        "summary": "A derivative measures how fast a function changes as its input changes (the instantaneous rate of change or slope of the tangent line).",
+        "example": "For f(x) = x², the derivative is f'(x) = 2x.",
+    },
+    {
+        "title": "Integrals (Calculus)",
+        "keywords": ["integral", "integrals", "integration", "antiderivative", "area under curve"],
+        "summary": "An integral computes the accumulated quantity or signed area under a curve, and is the reverse operation of differentiation.",
+        "example": "∫ 2x dx = x² + C.",
+    },
 ]
 
 BUILTIN_RULES: list[Rule] = [
