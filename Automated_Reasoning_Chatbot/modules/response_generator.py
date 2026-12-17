@@ -57,6 +57,11 @@ def generate_response(outcome: ReasoningOutcome) -> BotReply:
         else:
             answer = outcome.summary
 
+        if outcome.contradictions:
+            warning = "\n".join(outcome.contradictions)
+            answer = f"{answer}\n\nWarning:\n{warning}"
+            lines.append(f"• Contradiction Check: {'; '.join(outcome.contradictions)}")
+
         return BotReply(
             answer=answer,
             explanation="\n".join(lines),

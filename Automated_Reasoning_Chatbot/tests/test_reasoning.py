@@ -85,6 +85,24 @@ class TestAutomatedReasoningChatbot(unittest.TestCase):
         self.kb.clear_chat_history()
         self.assertEqual(len(self.kb.get_chat_history()), 0)
 
+    def test_backward_chaining_and_cycle_guard(self) -> None:
+        proven, steps = self.engine.backward_chain("meets_basic_licence_conditions")
+        self.assertTrue(proven)
+        self.assertGreaterEqual(len(steps), 2)
+        self.assertEqual(steps[-1].derived_fact, "meets_basic_licence_conditions")
+
+        # Circular rules must not infinite-loop
+        self.kb.add_rule("Cycle A", ["loop_b"], "loop_a", "loop")
+        self.kb.add_rule("Cycle B", ["loop_a"], "loop_b", "loop")
+        proven_cycle, _ = self.engine.backward_chain("loop_a")
+        self.assertFalse(proven_cycle)
+
+    def test_contradiction_detection(self) -> None:
+        self._ask("Fact: rain")
+        outcome, reply = self._ask("Fact: not_rain")
+        self.assertTrue(outcome.contradictions)
+        self.assertIn("contradiction detected", reply.answer.lower())
+
 
 if __name__ == "__main__":
     unittest.main()
