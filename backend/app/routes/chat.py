@@ -134,4 +134,22 @@ def chat_endpoint(
             )
         if kb_res is not None:
             return build_kb_chat_response(req.message, kb_res)
+        if reasoning_res is not None:
+            offline = build_offline_reasoning_response(
+                question=req.message,
+                category="auto",
+                options=[],
+                ai_notice=exc.message,
+            )
+            return ChatResponse(
+                answer=offline.answer,
+                explanation=offline.explanation,
+                steps=offline.steps,
+                verification=offline.verification,
+                topic=offline.category,
+                category=offline.category,
+                reasoning_computed=reasoning_res,
+                ai_used=False,
+                ai_notice=exc.message,
+            )
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
