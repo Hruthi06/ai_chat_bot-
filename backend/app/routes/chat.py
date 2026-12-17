@@ -135,11 +135,11 @@ def chat_endpoint(
         convo_reply = try_basic_conversation_reply(req.message, user_name=user_name)
         if convo_reply is not None:
             return convo_reply
-        # On transient AI failure, prioritize math result if available, else KB inference
+        # On transient AI failure, prioritize math result if available, else KB/reasoning inference
         if math_res is not None:
             return ChatResponse(
                 answer=f"${math_res.latex}$" if math_res.latex else math_res.answer,
-                explanation=f"Computed via SymPy engine. AI explanation unavailable: {exc.message}",
+                explanation=f"Computed via SymPy engine. ({exc.message})",
                 steps=math_res.steps,
                 verification=math_res.verification,
                 topic=math_res.topic,
@@ -168,4 +168,20 @@ def chat_endpoint(
                 ai_used=False,
                 ai_notice=exc.message,
             )
-        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+        return ChatResponse(
+            answer="I don't have enough facts or rules in my Knowledge Base to answer that yet.",
+            explanation=(
+                "You can teach me rules like `IF <condition> THEN <conclusion>`, "
+                "ask math questions (e.g. `Solve 2x + 5 = 15`), ordering puzzles, or Knowledge Base concepts."
+            ),
+            topic="Knowledge Base",
+            category="Reasoning & Logic",
+            verification=VerificationInfo(verified=False, status="Verification unavailable"),
+            ai_used=False,
+            ai_notice=exc.message,
+            follow_up_suggestions=[
+                "IF it rains THEN the ground gets wet. It rains.",
+                "What is Forward Chaining?",
+                "Solve 2x + 5 = 15",
+            ],
+        )

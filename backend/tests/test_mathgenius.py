@@ -363,3 +363,28 @@ def test_kb_if_then_rules_and_session_memory(monkeypatch):
     assert follow.status_code == 200
     assert "13" in follow.json()["answer"]
     assert "wet" not in follow.json()["answer"].lower()
+
+
+def test_all_welcome_starter_prompts_zero_errors(monkeypatch):
+    # Simulate an unavailable/misconfigured Gemini model to ensure every starter card still works cleanly
+    from app.services.ai_service import AIServiceError
+
+    def _fail_ai(*args, **kwargs):
+        raise AIServiceError("The configured AI model is unavailable.", status_code=502)
+
+    monkeypatch.setattr("app.routes.chat.generate_chat_completion", _fail_ai)
+
+    starters = [
+        "IF it rains THEN the ground gets wet. It rains. What happens?",
+        "All humans are mortal. Socrates is a human.",
+        "What is Forward Chaining?",
+        "A is taller than B. B is taller than C. Who is the tallest?",
+        "Solve 2x + 5 = 15",
+        "Hi! What can you help me with?",
+    ]
+    for prompt in starters:
+        r = client.post("/api/chat", json={"message": prompt})
+        assert r.status_code == 200, f"Starter failed: {prompt}"
+        body = r.json()
+        assert body["answer"]
+        assert body["explanation"]

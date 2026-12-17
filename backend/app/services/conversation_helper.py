@@ -23,7 +23,7 @@ _BYE_RE = re.compile(
     re.IGNORECASE,
 )
 _IDENTITY_RE = re.compile(
-    r"^(?:who\s+are\s+you|what\s+are\s+you|what\s+is\s+your\s+name|what\s+can\s+you\s+do|help\s+me|what\s+do\s+you\s+do)\b[?!.\s]*$",
+    r"^(?:(?:hi+|hello+|hey+)[!.,\s]+)?(?:who\s+are\s+you|what\s+are\s+you|what\s+is\s+your\s+name|what\s+can\s+you\s+(?:do|help(?:\s+me)?\s+with)|help\s+me|what\s+do\s+you\s+do)\b[?!.\s]*$",
     re.IGNORECASE,
 )
 
